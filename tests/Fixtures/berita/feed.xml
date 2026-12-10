@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+  <channel>
+    <title>Berita Sekolah</title>
+    <item>
+      <title>Lomba Kebersihan Kelas Dimulai</title>
+      <link>https://sekolah.test/berita/lomba-kebersihan</link>
+      <description><![CDATA[<p>Seluruh kelas mengikuti <b>lomba kebersihan</b> selama satu pekan.</p>]]></description>
+      <pubDate>Mon, 07 Dec 2026 08:00:00 +0700</pubDate>
+      <media:content url="https://sekolah.test/img/lomba.jpg" medium="image"/>
+    </item>
+    <item>
+      <title>Upacara Hari Guru Berlangsung Khidmat</title>
+      <link>https://sekolah.test/berita/hari-guru</link>
+      <description><![CDATA[<img src="/img/hari-guru.jpg"><p>Upacara diikuti seluruh warga sekolah.</p>]]></description>
+      <pubDate>Wed, 25 Nov 2026 07:30:00 +0700</pubDate>
+    </item>
+  </channel>
+</rss>

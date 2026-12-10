@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Setting;
+use App\Services\BeritaWebsite;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -43,6 +44,7 @@ class AdminController extends Controller
             's' => Setting::semua(),
             'videoFiles' => json_decode(Setting::ambil('video_files') ?: '[]', true) ?: [],
             'videoLinks' => array_map([self::class, 'infoVideo'], $this->barisVideo(Setting::ambil('video_list'))),
+            'pratinjauBerita' => session('pratinjau_berita'),
         ]);
     }
 
@@ -69,13 +71,14 @@ class AdminController extends Controller
         return array_values(array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', (string) $teks))));
     }
 
-    public function simpan(Request $request): RedirectResponse
+    public function simpan(Request $request, BeritaWebsite $beritaWebsite): RedirectResponse
     {
         $data = $request->validate([
             'judul' => 'nullable|string|max:100',
             'nama_sekolah' => 'nullable|string|max:150',
             'running_text' => 'nullable|string|max:5000',
-            'running_pengumuman' => 'nullable|boolean',
+            'running_berita' => 'nullable|boolean',
+            'berita_links' => 'nullable|string|max:5000',
             'video_list' => 'nullable|string|max:5000',
             'durasi_slide' => 'required|integer|min:5|max:300',
             'durasi_berita' => 'required|integer|min:4|max:120',
@@ -95,8 +98,14 @@ class AdminController extends Controller
             }
         }
 
+        foreach ($this->barisVideo($data['berita_links'] ?? '') as $baris) {
+            if (! filter_var($baris, FILTER_VALIDATE_URL) || ! preg_match('~^https?://~i', $baris)) {
+                return back()->withInput()->withErrors(['berita_links' => "Link website tidak valid (harus diawali http:// atau https://): {$baris}"]);
+            }
+        }
+
         $simpan = collect($data)->except(['logo_file', 'hapus_logo', 'video_file'])->map(fn ($v) => $v ?? '')->all();
-        $simpan['running_pengumuman'] = $request->boolean('running_pengumuman') ? '1' : '0';
+        $simpan['running_berita'] = $request->boolean('running_berita') ? '1' : '0';
 
         if ($request->boolean('hapus_logo') && Setting::ambil('logo')) {
             Storage::disk('public')->delete(Setting::ambil('logo'));
@@ -113,6 +122,12 @@ class AdminController extends Controller
         }
 
         Setting::simpan($simpan);
+
+        if ($request->boolean('cek_berita')) {
+            $berita = $beritaWebsite->segarkan($this->barisVideo($simpan['berita_links']), (int) $simpan['jumlah_berita']);
+
+            return back()->with('ok', 'Pengaturan disimpan dan berita diambil ulang.')->with('pratinjau_berita', $berita);
+        }
 
         return back()->with('ok', 'Pengaturan disimpan. Layar mading akan memperbarui otomatis.');
     }

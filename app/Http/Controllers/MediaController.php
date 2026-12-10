@@ -17,7 +17,6 @@ class MediaController extends Controller
     {
         $daftarAkar = match ($sumber) {
             'datacenter' => config('mading.datacenter_storage'),
-            'website' => config('mading.website_storage'),
             default => abort(404),
         };
 

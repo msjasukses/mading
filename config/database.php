@@ -108,21 +108,6 @@ return [
             'strict' => false,
         ],
 
-        // Website sekolah: berita (posts) & pengumuman. Bawaan SQLite milik
-        // aplikasi website; ganti WEBSITE_DB_DRIVER=mysql bila website memakai MySQL.
-        'website' => [
-            'driver' => env('WEBSITE_DB_DRIVER', 'sqlite'),
-            'database' => env('WEBSITE_DB_DATABASE', 'C:/laragon/www/website/database/database.sqlite'),
-            'host' => env('WEBSITE_DB_HOST', '127.0.0.1'),
-            'port' => env('WEBSITE_DB_PORT', '3306'),
-            'username' => env('WEBSITE_DB_USERNAME', 'root'),
-            'password' => env('WEBSITE_DB_PASSWORD', ''),
-            'charset' => 'utf8mb4',
-            'collation' => 'utf8mb4_unicode_ci',
-            'prefix' => '',
-            'foreign_key_constraints' => false,
-        ],
-
         'mariadb' => [
             'driver' => 'mariadb',
             'url' => env('DB_URL'),

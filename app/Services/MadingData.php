@@ -6,7 +6,6 @@ use App\Models\Setting;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Str;
 
 /**
  * Mengumpulkan semua informasi yang ditampilkan mading dari aplikasi lain:
@@ -31,7 +30,10 @@ class MadingData
 
     private bool $tahunAjaranDimuat = false;
 
-    public function __construct()
+    /** @var list<array<string, mixed>>|null berita yang sudah diambil pada permintaan ini */
+    private ?array $berita = null;
+
+    public function __construct(private BeritaWebsite $beritaWebsite)
     {
         $this->now = Carbon::now();
     }
@@ -254,6 +256,7 @@ class MadingData
                 && $akhir->jam_selesai === $r->jam_mulai) {
                 $akhir->jam_selesai = $r->jam_selesai;
                 $akhir->jam_ke_akhir = $r->jam_ke;
+
                 continue;
             }
             $r->jam_ke_akhir = $r->jam_ke;
@@ -311,38 +314,27 @@ class MadingData
     //  Website
     // ------------------------------------------------------------------
 
+    /**
+     * Berita dari link website yang diisi di halaman pengaturan (lihat BeritaWebsite).
+     *
+     * @return list<array{judul: string, ringkasan: string, gambar: ?string, tanggal: ?string, url: string, sumber: string}>
+     */
     public function berita(): array
     {
-        $jumlah = max(1, (int) Setting::ambil('jumlah_berita', 8));
-        $web = rtrim((string) config('mading.website_url'), '/');
-
-        return $this->aman(fn () => DB::connection('website')->table('posts')
-            ->where('status', 'published')
-            ->where(fn ($q) => $q->whereNull('published_at')->orWhere('published_at', '<=', $this->now))
-            ->orderByDesc('published_at')
-            ->limit($jumlah)
-            ->get(['title', 'slug', 'excerpt', 'body', 'image', 'published_at'])
-            ->map(fn ($p) => [
-                'judul' => $p->title,
-                'ringkasan' => Str::limit(trim(html_entity_decode(strip_tags($p->excerpt ?: $p->body))), 260),
-                'gambar' => $p->image ? route('media', ['sumber' => 'website', 'path' => $p->image]) : null,
-                'tanggal' => $p->published_at ? Carbon::parse($p->published_at)->translatedFormat('d F Y') : null,
-                'url' => $web ? $web.'/berita/'.$p->slug : null,
-            ])->all(), []);
+        return $this->berita ??= $this->aman(fn () => $this->beritaWebsite->ambil(
+            preg_split('/\\r\\n|\\r|\\n/', (string) Setting::ambil('berita_links')),
+            max(1, (int) Setting::ambil('jumlah_berita', 8)),
+        ), []);
     }
 
+    /** @return list<string> */
     public function runningText(): array
     {
-        $teks = collect(preg_split('/\r\n|\r|\n/', (string) Setting::ambil('running_text')))
+        $teks = collect(preg_split('/\\r\\n|\\r|\\n/', (string) Setting::ambil('running_text')))
             ->map(fn ($t) => trim($t))->filter()->values();
 
-        if (Setting::ambil('running_pengumuman') === '1') {
-            $pengumuman = $this->aman(fn () => DB::connection('website')->table('announcements')
-                ->where('status', 'published')
-                ->where(fn ($q) => $q->whereNull('published_at')->orWhere('published_at', '<=', $this->now))
-                ->orderByDesc('is_pinned')->orderByDesc('published_at')
-                ->limit(5)->pluck('title'), collect());
-            $teks = $teks->merge($pengumuman->map(fn ($t) => 'PENGUMUMAN: '.$t));
+        if (Setting::ambil('running_berita') === '1') {
+            $teks = $teks->merge(collect($this->berita())->take(5)->map(fn ($b) => 'BERITA: '.$b['judul']));
         }
 
         return $teks->all();

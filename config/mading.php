@@ -4,13 +4,9 @@ return [
     // Password halaman pengaturan (/admin). WAJIB diganti di .env.
     'admin_password' => env('MADING_ADMIN_PASSWORD', 'admin123'),
 
-    // Folder storage publik aplikasi lain (boleh beberapa, pisahkan dengan ;), untuk menampilkan logo & foto berita
+    // Folder storage publik aplikasi lain (boleh beberapa, pisahkan dengan ;), untuk menampilkan logo sekolah
     // lewat mading sendiri (tidak bergantung virtual host aplikasi tersebut).
     'datacenter_storage' => env('DATACENTER_STORAGE', 'C:/laragon/www/datacenter-msja/storage/app/public;C:/laragon/www/datacenter-msja/public/storage'),
-    'website_storage' => env('WEBSITE_STORAGE', 'C:/laragon/www/website/public/storage;C:/laragon/www/website/storage/app/public'),
-
-    // Alamat website sekolah (untuk teks "baca di ..." pada berita).
-    'website_url' => env('WEBSITE_URL', ''),
 
     // Seberapa sering layar mengambil data baru (detik).
     'refresh_seconds' => (int) env('MADING_REFRESH_SECONDS', 60),

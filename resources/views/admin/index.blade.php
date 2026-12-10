@@ -27,7 +27,30 @@
     <h2>Running Text</h2>
     <label for="running_text">Teks berjalan <span class="hint">(satu kalimat per baris)</span></label>
     <textarea id="running_text" name="running_text">{{ old('running_text', $s['running_text']) }}</textarea>
-    <label class="check"><input type="checkbox" name="running_pengumuman" value="1" @checked($s['running_pengumuman'] === '1')> Tambahkan judul pengumuman terbaru dari website sekolah</label>
+    <label class="check"><input type="checkbox" name="running_berita" value="1" @checked($s['running_berita'] === '1')> Tambahkan judul berita terbaru dari website ke running text</label>
+  </div>
+
+  <div class="card">
+    <h2>Berita Website</h2>
+    <label for="berita_links">Link website sumber berita <span class="hint">(satu link per baris; berita dari semua link digabung, terbaru dulu)</span></label>
+    <textarea id="berita_links" name="berita_links" placeholder="https://www.sekolahku.sch.id/berita&#10;https://www.sekolahku.sch.id/feed">{{ old('berita_links', $s['berita_links']) }}</textarea>
+    <p class="hint">Isi alamat halaman daftar berita atau beranda website sekolah. Bisa juga alamat feed RSS, atau website WordPress. Mading akan mencari judul, foto, ringkasan, dan tanggal berita secara otomatis, lalu memperbaruinya tiap 10 menit.</p>
+    @if ($pratinjauBerita !== null)
+      @if ($pratinjauBerita)
+        <p class="hint" style="color:var(--ok)">Ditemukan {{ count($pratinjauBerita) }} berita:</p>
+        <ul class="yt-list">
+          @foreach ($pratinjauBerita as $b)
+            <li>
+              @if ($b['gambar'])<img src="{{ $b['gambar'] }}" alt="" loading="lazy">@endif
+              <span><b>{{ $b['judul'] }}</b><br>{{ $b['tanggal'] ?? 'tanpa tanggal' }} · {{ $b['sumber'] }}</span>
+            </li>
+          @endforeach
+        </ul>
+      @else
+        <p class="alert err">Belum ada berita yang bisa diambil dari link tersebut. Periksa alamatnya, atau coba link halaman daftar berita / feed RSS-nya.</p>
+      @endif
+    @endif
+    <p><button class="btn ghost" type="submit" name="cek_berita" value="1">Simpan &amp; cek berita sekarang</button></p>
   </div>
 
   <div class="card">

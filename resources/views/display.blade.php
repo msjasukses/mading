@@ -372,12 +372,12 @@ window.MADING_URL = @json(route('display.data'));
     if (kunci === beritaKunci) return;
     beritaKunci = kunci; beritaIdx = 0;
     const isi = $('berita-isi');
-    if (!D.berita.length) { $('berita-cerita').innerHTML = ''; $('berita-no').textContent = ''; isi.innerHTML = kosong('📰', 'Belum ada berita dari website sekolah.'); return; }
+    if (!D.berita.length) { $('berita-cerita').innerHTML = ''; $('berita-no').textContent = ''; isi.innerHTML = kosong('📰', 'Belum ada berita. Isi link website sumber berita di halaman pengaturan (/admin).'); return; }
     $('berita-cerita').innerHTML = D.berita.map(() => '<span><b></b></span>').join('');
     isi.innerHTML = D.berita.map(b => `
       <article class="berita">
         <div class="tanpa-foto"></div>${b.gambar ? `<img src="${esc(b.gambar)}" alt="" onerror="this.remove()">` : ''}
-        <div class="teks">${b.tanggal ? `<div class="tgl">📅 ${esc(b.tanggal)}</div>` : ''}<h3>${esc(b.judul)}</h3><p>${esc(b.ringkasan)}</p></div>
+        <div class="teks"><div class="tgl">${[b.tanggal ? '📅 ' + esc(b.tanggal) : '', b.sumber ? '🌐 ' + esc(b.sumber) : ''].filter(Boolean).join(' &nbsp;·&nbsp; ')}</div><h3>${esc(b.judul)}</h3><p>${esc(b.ringkasan)}</p></div>
       </article>`).join('');
     tampilBerita(0);
   }
