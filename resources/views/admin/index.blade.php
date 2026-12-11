@@ -27,6 +27,22 @@
     <h2>Running Text</h2>
     <label for="running_text">Teks berjalan <span class="hint">(satu kalimat per baris)</span></label>
     <textarea id="running_text" name="running_text">{{ old('running_text', $s['running_text']) }}</textarea>
+    <label for="running_links">Ambil dari link website <span class="hint">(opsional, satu link per baris; judul {{ \App\Services\MadingData::JUMLAH_RUNNING_LINK }} berita/pengumuman terbaru ikut berjalan setelah teks di atas)</span></label>
+    <textarea id="running_links" name="running_links" placeholder="https://www.sekolahku.sch.id/pengumuman&#10;https://www.dinas-pendidikan.go.id/feed">{{ old('running_links', $s['running_links']) }}</textarea>
+    <p class="hint">Bisa halaman pengumuman/berita, feed RSS, atau website WordPress. Diperbarui otomatis tiap 10 menit.</p>
+    @if ($pratinjauRunning !== null)
+      @if ($pratinjauRunning)
+        <p class="hint" style="color:var(--ok)">Ditemukan {{ count($pratinjauRunning) }} judul:</p>
+        <ul>
+          @foreach ($pratinjauRunning as $judul)
+            <li>{{ $judul }}</li>
+          @endforeach
+        </ul>
+      @else
+        <p class="alert err">Belum ada judul yang bisa diambil dari link tersebut. Periksa alamatnya, atau coba link halaman daftar berita / feed RSS-nya.</p>
+      @endif
+    @endif
+    <p><button class="btn ghost" type="submit" name="cek_running" value="1">Simpan &amp; cek running text sekarang</button></p>
     <label class="check"><input type="checkbox" name="running_berita" value="1" @checked($s['running_berita'] === '1')> Tambahkan judul berita terbaru dari website ke running text</label>
   </div>
 

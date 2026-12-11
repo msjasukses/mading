@@ -8,7 +8,8 @@ Layar informasi sekolah (TV/monitor) berbasis Laravel. Semua data **dibaca langs
 | Rekap kehadiran siswa per kelas, siswa terlambat | Presensi (`absensi_sekolah.absensi_siswa`, `jadwal_absensi`, `hari_libur`) + roster Data Center |
 | Rekap jadwal mengajar: per kelas/rombel pelajaran yang sedang berlangsung (atau berikutnya) sesuai jam sekarang — jam ke, mapel, guru | Kurikulum (`jadwal_mengajar`, `jam_mengajar`) + nama dari Data Center |
 | Berita (slider) & judul berita di running text | Link website yang diisi di `/admin` (halaman berita, feed RSS/Atom, atau WordPress) |
-| Video, running text tambahan | Pengaturan mading sendiri (`/admin`) |
+| Running text | Teks yang diketik admin + judul terbaru dari link website khusus running text (diisi di `/admin`) |
+| Video | Pengaturan mading sendiri (`/admin`) |
 
 Panel kiri berganti otomatis (slide ke atas): Rekap Kehadiran Siswa → Rekap Jadwal Mengajar. Slide yang isinya panjang digulir pelan ke atas sampai habis. Data diperbarui tiap 60 detik tanpa memuat ulang halaman.
 

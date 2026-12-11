@@ -22,6 +22,9 @@ class MadingData
     /** Kode status absensi aplikasi Presensi. */
     private const STATUS = [0 => 'masuk', 1 => 'pulang', 2 => 'sakit', 3 => 'izin', 4 => 'alpha', 5 => 'dinas', 6 => 'cuti'];
 
+    /** Banyak judul terbaru yang diambil dari link website running text. */
+    public const JUMLAH_RUNNING_LINK = 10;
+
     private const HARI = [1 => 'Senin', 2 => 'Selasa', 3 => 'Rabu', 4 => 'Kamis', 5 => 'Jumat', 6 => 'Sabtu', 7 => 'Minggu'];
 
     private Carbon $now;
@@ -327,17 +330,30 @@ class MadingData
         ), []);
     }
 
-    /** @return list<string> */
+    /**
+     * Isi running text, berurutan: teks yang diketik admin, judul terbaru dari
+     * link website khusus running text, lalu (bila dicentang) judul berita slider.
+     *
+     * @return list<string>
+     */
     public function runningText(): array
     {
-        $teks = collect(preg_split('/\\r\\n|\\r|\\n/', (string) Setting::ambil('running_text')))
+        $baris = fn (string $kunci) => collect(preg_split('/\\r\\n|\\r|\\n/', (string) Setting::ambil($kunci)))
             ->map(fn ($t) => trim($t))->filter()->values();
+
+        $teks = $baris('running_text');
+
+        $links = $baris('running_links')->all();
+        if ($links !== []) {
+            $dariWebsite = $this->aman(fn () => $this->beritaWebsite->ambil($links, self::JUMLAH_RUNNING_LINK), []);
+            $teks = $teks->merge(array_column($dariWebsite, 'judul'));
+        }
 
         if (Setting::ambil('running_berita') === '1') {
             $teks = $teks->merge(collect($this->berita())->take(5)->map(fn ($b) => 'BERITA: '.$b['judul']));
         }
 
-        return $teks->all();
+        return $teks->unique()->values()->all();
     }
 
     // ------------------------------------------------------------------

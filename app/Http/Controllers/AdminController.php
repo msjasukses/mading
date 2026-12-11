@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Setting;
 use App\Services\BeritaWebsite;
+use App\Services\MadingData;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -45,6 +46,7 @@ class AdminController extends Controller
             'videoFiles' => json_decode(Setting::ambil('video_files') ?: '[]', true) ?: [],
             'videoLinks' => array_map([self::class, 'infoVideo'], $this->barisVideo(Setting::ambil('video_list'))),
             'pratinjauBerita' => session('pratinjau_berita'),
+            'pratinjauRunning' => session('pratinjau_running'),
         ]);
     }
 
@@ -78,6 +80,7 @@ class AdminController extends Controller
             'nama_sekolah' => 'nullable|string|max:150',
             'running_text' => 'nullable|string|max:5000',
             'running_berita' => 'nullable|boolean',
+            'running_links' => 'nullable|string|max:5000',
             'berita_links' => 'nullable|string|max:5000',
             'video_list' => 'nullable|string|max:5000',
             'durasi_slide' => 'required|integer|min:5|max:300',
@@ -98,9 +101,11 @@ class AdminController extends Controller
             }
         }
 
-        foreach ($this->barisVideo($data['berita_links'] ?? '') as $baris) {
-            if (! filter_var($baris, FILTER_VALIDATE_URL) || ! preg_match('~^https?://~i', $baris)) {
-                return back()->withInput()->withErrors(['berita_links' => "Link website tidak valid (harus diawali http:// atau https://): {$baris}"]);
+        foreach (['berita_links', 'running_links'] as $kolom) {
+            foreach ($this->barisVideo($data[$kolom] ?? '') as $baris) {
+                if (! filter_var($baris, FILTER_VALIDATE_URL) || ! preg_match('~^https?://~i', $baris)) {
+                    return back()->withInput()->withErrors([$kolom => "Link website tidak valid (harus diawali http:// atau https://): {$baris}"]);
+                }
             }
         }
 
@@ -127,6 +132,12 @@ class AdminController extends Controller
             $berita = $beritaWebsite->segarkan($this->barisVideo($simpan['berita_links']), (int) $simpan['jumlah_berita']);
 
             return back()->with('ok', 'Pengaturan disimpan dan berita diambil ulang.')->with('pratinjau_berita', $berita);
+        }
+
+        if ($request->boolean('cek_running')) {
+            $judul = array_column($beritaWebsite->segarkan($this->barisVideo($simpan['running_links']), MadingData::JUMLAH_RUNNING_LINK), 'judul');
+
+            return back()->with('ok', 'Pengaturan disimpan dan running text dari website diambil ulang.')->with('pratinjau_running', $judul);
         }
 
         return back()->with('ok', 'Pengaturan disimpan. Layar mading akan memperbarui otomatis.');

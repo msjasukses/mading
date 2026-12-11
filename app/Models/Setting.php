@@ -18,6 +18,7 @@ class Setting extends Model
         'nama_sekolah' => '',          // kosong = ambil dari Data Center
         'logo' => '',                  // kosong = ambil dari Data Center
         'running_text' => "Selamat datang di Mading Digital sekolah kami\nBudayakan datang tepat waktu dan disiplin",
+        'running_links' => '',         // link website yang judul beritanya ikut berjalan di running text
         'berita_links' => '',          // link website sumber berita, satu per baris
         'running_berita' => '1',       // tambahkan judul berita terbaru ke running text
         'video_list' => '',            // satu URL per baris (YouTube atau file .mp4)
