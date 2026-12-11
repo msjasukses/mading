@@ -160,6 +160,78 @@ footer .lbl{background:var(--run-lbl);color:#fff;font-weight:800;font-size:1.2re
 .marquee .track span::before{content:"◆";margin-right:1.2rem;color:var(--run-lbl);font-size:1rem;vertical-align:middle}
 @keyframes jalan{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 .offline{position:fixed;left:50%;bottom:4.4rem;transform:translateX(-50%);box-shadow:0 .3rem 1rem rgba(0,0,0,.4);background:var(--alpha);color:#fff;padding:.3rem .8rem;border-radius:1rem;font-size:.85rem;display:none;z-index:9}
+
+/* ---------- Logo 3D di header: sesekali berputar & berkilau ---------- */
+header{perspective:40rem}
+.logo{position:relative;animation:logo-putar 14s ease-in-out 8s infinite}
+.logo::after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;
+  background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.95) 50%,transparent 65%) no-repeat;background-size:300% 100%;
+  background-position:150% 0;animation:logo-kilau 14s ease-in-out 8s infinite}
+@keyframes logo-putar{0%{transform:rotateY(0)}8%{transform:rotateY(360deg) scale(1.12)}11%,100%{transform:rotateY(360deg) scale(1)}}
+@keyframes logo-kilau{0%,9%{background-position:150% 0}16%,100%{background-position:-50% 0}}
+.logo.pop{animation:logo-pop .9s cubic-bezier(.3,1.6,.5,1)}
+@keyframes logo-pop{0%{transform:scale(.2) rotateY(-180deg);opacity:0}100%{transform:none;opacity:1}}
+
+/* ---------- Intro logo 3D layar penuh ---------- */
+.intro{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.4rem;overflow:hidden;
+  background:radial-gradient(circle at 50% 38%,color-mix(in srgb,var(--accent) 45%,#0b1220),#0b1220 50%,#020409 85%);
+  opacity:0;visibility:hidden;transition:opacity .9s,visibility .9s}
+.intro.tampil{opacity:1;visibility:visible}
+.intro .sinar{position:absolute;left:50%;top:38%;width:180vmax;height:180vmax;margin:-90vmax 0 0 -90vmax;opacity:0;
+  background:repeating-conic-gradient(rgba(255,255,255,.08) 0 5deg,transparent 5deg 15deg);
+  -webkit-mask-image:radial-gradient(circle,#000,transparent 55%);mask-image:radial-gradient(circle,#000,transparent 55%)}
+.intro.main .sinar{opacity:1;transition:opacity 2s 1s;animation:sinar-putar 40s linear infinite}
+@keyframes sinar-putar{to{transform:rotate(360deg)}}
+.panggung{position:relative;perspective:70rem;width:24rem;height:24rem}
+.koin{position:absolute;inset:0;transform-style:preserve-3d}
+.koin>div{position:absolute;inset:0;border-radius:50%}
+.koin .tebal{background:linear-gradient(135deg,#fff,#94a3b8 35%,#e2e8f0 55%,#475569)}
+.koin .muka{display:grid;place-items:center;overflow:hidden;border:1rem solid transparent;
+  background:linear-gradient(#fff,#fff) padding-box,
+    conic-gradient(from 30deg,#f8fafc,#94a3b8,#ffffff,#64748b,#e2e8f0,#94a3b8,#f8fafc) border-box;
+  box-shadow:inset 0 0 1.6rem rgba(0,0,0,.3)}
+.koin .muka img{width:100%;height:100%;object-fit:contain;padding:.8rem}
+.koin .muka span{font-size:6.5rem;font-weight:900;color:#0b1220;letter-spacing:-.03em}
+.koin .muka::after{content:"";position:absolute;inset:0;
+  background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.9) 48%,rgba(255,255,255,.2) 55%,transparent 65%) no-repeat;
+  background-size:300% 100%;background-position:150% 0}
+.intro.main .koin{animation:koin-masuk 2.2s cubic-bezier(.25,.8,.35,1) both,koin-ayun 5s ease-in-out 2.2s infinite}
+.intro.main .koin .muka::after{animation:koin-kilau 1.4s ease-in-out 1.9s both}
+@keyframes koin-masuk{
+  0%{transform:translateY(-75vh) rotateY(-1080deg) rotateX(25deg) scale(.35)}
+  55%{transform:translateY(0) rotateY(-60deg) rotateX(0) scale(1.06)}
+  70%{transform:translateY(-3.5rem) rotateY(20deg) scale(1)}
+  84%{transform:translateY(0) rotateY(-8deg)}
+  92%{transform:translateY(-.8rem) rotateY(3deg)}
+  100%{transform:translateY(0) rotateY(0)}}
+@keyframes koin-ayun{0%,100%{transform:rotateY(0) translateY(0)}50%{transform:rotateY(22deg) translateY(-.8rem)}}
+@keyframes koin-kilau{from{background-position:150% 0}to{background-position:-50% 0}}
+.panggung .bayang{position:absolute;left:10%;right:10%;bottom:-3.5rem;height:2.4rem;border-radius:50%;
+  background:radial-gradient(rgba(0,0,0,.55),transparent 70%);opacity:0}
+.intro.main .bayang{animation:bayang 2.2s cubic-bezier(.25,.8,.35,1) both}
+@keyframes bayang{0%{transform:scale(.2);opacity:0}55%{transform:scale(1.05);opacity:1}70%{transform:scale(.75);opacity:.6}84%,100%{transform:scale(1);opacity:1}}
+.panggung .cahaya{position:absolute;inset:-2rem;border-radius:50%;border:.35rem solid var(--accent);opacity:0;
+  box-shadow:0 0 3rem var(--accent),inset 0 0 3rem var(--accent)}
+.intro.main .cahaya{animation:cahaya 1.6s ease-out 1.25s both}
+@keyframes cahaya{0%{transform:scale(.8);opacity:.9}100%{transform:scale(1.9);opacity:0}}
+.bintang{position:absolute;width:1.6rem;height:1.6rem;opacity:0;background:#fff;
+  clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);filter:drop-shadow(0 0 .4rem #fff)}
+.intro.main .bintang{animation:kelip 1.8s ease-in-out infinite}
+@keyframes kelip{0%,100%{transform:scale(0) rotate(0);opacity:0}50%{transform:scale(1) rotate(90deg);opacity:1}}
+.intro-teks{position:relative;text-align:center;max-width:92vw}
+.intro-teks .lbl{font-size:1.5rem;font-weight:800;text-transform:uppercase;color:var(--accent);letter-spacing:.35em;opacity:0}
+.intro.main .intro-teks .lbl{animation:lbl-masuk 1s ease-out 2.4s both}
+@keyframes lbl-masuk{from{letter-spacing:1.2em;opacity:0}to{letter-spacing:.35em;opacity:1}}
+.intro-teks h2{font-size:4.2rem;font-weight:900;line-height:1.1;margin:.4rem 0;filter:drop-shadow(0 .3rem .6rem rgba(0,0,0,.5))}
+.intro-teks h2 .kt{display:inline-block;white-space:nowrap;margin:0 .45rem}
+.intro-teks h2 .hr{display:inline-block;opacity:0;
+  background:linear-gradient(180deg,#ffffff 20%,#cbd5e1 50%,#94a3b8 52%,#f1f5f9 85%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.intro.main .intro-teks h2 .hr{animation:huruf .7s cubic-bezier(.3,1.5,.5,1) both;animation-delay:calc(2.7s + var(--i) * .045s)}
+@keyframes huruf{from{opacity:0;transform:translateY(2.5rem) rotateX(90deg) scale(.6)}to{opacity:1;transform:none}}
+.intro-teks .almt{font-size:1.4rem;color:var(--muted);font-weight:600;opacity:0}
+.intro.main .intro-teks .almt{animation:naik .8s ease-out 3.6s both}
+@keyframes naik{from{opacity:0;transform:translateY(1rem)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){.logo,.logo::after{animation:none}}
 </style>
 </head>
 <body data-tema="{{ $pengaturan["tema"] }}">
@@ -219,6 +291,24 @@ footer .lbl{background:var(--run-lbl);color:#fff;font-weight:800;font-size:1.2re
 </footer>
 <div class="offline" id="offline">Koneksi terputus — menampilkan data terakhir</div>
 
+<div class="intro" id="intro" aria-hidden="true">
+  <div class="sinar"></div>
+  <div class="panggung">
+    <div class="bayang"></div>
+    <div class="cahaya"></div>
+    <div class="koin" id="intro-koin"></div>
+    <i class="bintang" style="left:-12%;top:12%;animation-delay:2.2s"></i>
+    <i class="bintang" style="right:-10%;top:4%;animation-delay:2.6s"></i>
+    <i class="bintang" style="right:-16%;bottom:22%;animation-delay:3.1s"></i>
+    <i class="bintang" style="left:-6%;bottom:6%;animation-delay:3.5s"></i>
+  </div>
+  <div class="intro-teks">
+    <div class="lbl" id="intro-judul"></div>
+    <h2 id="intro-nama"></h2>
+    <div class="almt" id="intro-alamat"></div>
+  </div>
+</div>
+
 <script>
 window.MADING = @json(array_merge($data, ['pengaturan' => $pengaturan]));
 window.MADING_URL = @json(route('display.data'));
@@ -242,8 +332,44 @@ window.MADING_URL = @json(route('display.data'));
     $('judul').textContent = s.judul || 'Mading Digital';
     $('nama-sekolah').textContent = s.nama;
     $('alamat').textContent = [s.alamat, s.tahun_ajaran ? 'Tahun Ajaran ' + s.tahun_ajaran : ''].filter(Boolean).join('  •  ');
-    $('logo').innerHTML = s.logo ? `<img src="${esc(s.logo)}" alt="">`
+    $('logo').innerHTML = isiLogo();
+  }
+  function isiLogo() {
+    const s = D.sekolah;
+    return s.logo ? `<img src="${esc(s.logo)}" alt="">`
       : `<span>${esc((s.nama || 'S').split(' ').map(w => w[0]).join('').slice(0, 3))}</span>`;
+  }
+
+  // ================= Intro logo 3D =================
+  // Logo sekolah berbentuk koin 3D jatuh sambil berputar, memantul, berkilau,
+  // lalu nama sekolah muncul per huruf. Tampil saat layar dibuka & diulang berkala.
+  const INTRO_ULANG_MENIT = 15;
+  const INTRO_DURASI_MS = 8000;
+  function putarIntro() {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const s = D.sekolah, el = $('intro');
+    const tebal = 1.6, lapis = 14;
+    let koin = '';
+    for (let i = 1; i < lapis; i++) {
+      koin += `<div class="tebal" style="transform:translateZ(-${(tebal * i / lapis).toFixed(3)}rem)"></div>`;
+    }
+    koin += `<div class="muka" style="transform:translateZ(-${tebal}rem) rotateY(180deg)">${isiLogo()}</div>`;
+    koin += `<div class="muka">${isiLogo()}</div>`;
+    $('intro-koin').innerHTML = koin;
+    $('intro-judul').textContent = s.judul || 'Mading Digital';
+    let i = 0;
+    $('intro-nama').innerHTML = String(s.nama || '').split(/\s+/).filter(Boolean).map(kata =>
+      `<span class="kt">${[...kata].map(h => `<span class="hr" style="--i:${i++}">${esc(h)}</span>`).join('')}</span>`).join(' ');
+    $('intro-alamat').textContent = s.alamat || '';
+
+    el.classList.remove('main');
+    void el.offsetWidth; // mulai ulang animasi CSS
+    el.classList.add('tampil', 'main');
+    setTimeout(() => {
+      el.classList.remove('tampil');
+      $('logo').classList.add('pop');
+      setTimeout(() => { el.classList.remove('main'); $('logo').classList.remove('pop'); }, 1000);
+    }, INTRO_DURASI_MS);
   }
   let jamTeks = '';
   function tick() {
@@ -510,6 +636,7 @@ window.MADING_URL = @json(route('display.data'));
   }
 
   renderHeader(); tick(); setInterval(tick, 1000);
+  putarIntro(); setInterval(putarIntro, INTRO_ULANG_MENIT * 60 * 1000);
   nextSlide(); renderBerita(); renderVideo(); renderRunning();
   setInterval(segarkan, D.pengaturan.refresh * 1000);
   // Penjaga video: layar mading tidak ada operatornya, jadi bila video berhenti
